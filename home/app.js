@@ -101,8 +101,11 @@ function show(id) {
   const t = ALL.get(id);
   now = t && has(t) ? id : null;
   if (now && !open.has(id)) {
-    const frame = el('iframe', { title: t.name, src: t.url, allow: 'fullscreen; clipboard-read; clipboard-write' }), wait = el('p', {}, `正在打開「${t.name}」…`);
-    frame.addEventListener('load', () => { wait.remove(); tidy(id, frame); });
+    const frame = el('iframe', { className: 'wait', title: t.name, src: t.url, allow: 'fullscreen; clipboard-read; clipboard-write' }), wait = el('p', {}, `正在打開「${t.name}」…`);
+    // 工具還沒載完時是一片空白，先蓋著，讓底下的「正在打開」看得到
+    const ready = () => { if (!wait.isConnected) return; wait.remove(); frame.classList.remove('wait'); if (now === id) frame.focus(); };
+    const slow = setTimeout(() => { wait.textContent = `正在下載「${t.name}」…第一次打開比較久，之後會快很多。`; }, 3000), limit = setTimeout(ready, 60000);
+    frame.addEventListener('load', () => { clearTimeout(slow); clearTimeout(limit); ready(); tidy(id, frame); });
     open.set(id, { t, frame, wait });
     $('#frames').append(wait, frame);
   }

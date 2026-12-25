@@ -233,12 +233,19 @@ def home(page):
     frame = page.frame_locator('#frames iframe')
     frame.locator('#unit-v').fill('30')
     need('99.17' in frame.locator('.units').inner_text(), '坪數換算不對')
+    held = []
+    page.route('**/toolbox/qr/index.html', lambda r: held.append(r))  # 先卡住，看載入中的提示
     page.goto(SITE + '#qr')
-    page.wait_for_timeout(2500)
+    page.locator('#frames p').wait_for(state='visible')
+    page.wait_for_function("document.querySelector('#frames p').textContent.includes('第一次打開比較久')", timeout=10_000)
+    need(page.evaluate("getComputedStyle(document.querySelector('#frames iframe:not([hidden])')).opacity") == '0', '空白頁蓋住了載入中的提示')
+    held[0].continue_()
+    page.locator('#frames p').wait_for(state='detached')
+    need(page.evaluate("getComputedStyle(document.querySelector('#frames iframe:not([hidden])')).opacity") == '1', '載入完還是看不到工具')
     need(page.locator('.tab').count() >= 1, '分頁沒有出現')
     page.set_viewport_size({'width': 380, 'height': 760})
     need(page.evaluate('document.documentElement.scrollWidth<=innerWidth'), '手機寬度會左右溢出')
-    return f'{n} 個工具，搜尋、分頁、手機版正常'
+    return f'{n} 個工具，搜尋、分頁、載入提示、手機版正常'
 
 
 TESTS = {
