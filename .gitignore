@@ -1,4 +1,5 @@
 _site/
+shots/
 __pycache__/
 *.tmp
 # AGPL：補齊 sources 裡的原始碼之前，不放進公開倉庫

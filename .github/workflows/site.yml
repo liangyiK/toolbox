@@ -31,6 +31,12 @@ jobs:
           playwright install --with-deps chromium
       - name: 實際操作每一套工具
         run: python web/test_site.py _site
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: shots
+          path: shots
+          retention-days: 3
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site/toolbox

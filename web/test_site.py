@@ -145,7 +145,7 @@ def board(page):
     page.goto(SITE + 'whiteboard/index.html')
     page.locator('canvas.interactive').wait_for(timeout=60_000)
     page.wait_for_timeout(1500)
-    page.keyboard.press('2')
+    page.locator('label:has([data-testid="toolbar-rectangle"])').click()
     page.mouse.move(500, 300)
     page.mouse.down()
     page.mouse.move(800, 500, steps=8)
@@ -174,7 +174,9 @@ def svg(page):
     page.goto(SITE + 'svg/index.html')
     page.locator('#svgcontent').wait_for(state='attached', timeout=60_000)
     page.wait_for_timeout(1500)
-    page.keyboard.press('r')
+    page.locator('#storage_ok').click()  # 第一次打開會問要不要存在瀏覽器
+    page.wait_for_timeout(500)
+    page.locator('#tools_rect').click()
     box = page.locator('#svgcanvas').bounding_box()
     x, y = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2
     page.mouse.move(x - 60, y - 40)
@@ -277,6 +279,11 @@ def main():
             except Exception as e:
                 ok, note = False, str(e).split('\n')[0][:300]
                 failed.append(name)
+                try:
+                    os.makedirs('shots', exist_ok=True)
+                    page.screenshot(path=f'shots/{len(failed)}.png')
+                except Exception:
+                    pass
                 traceback.print_exc()
             line = f"| {name} | {'通過' if ok else '**失敗**'} | {note}（{time.time() - t:.0f} 秒） |"
             lines.append(line)
