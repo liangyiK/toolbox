@@ -1,0 +1,49 @@
+name: 建置、測試、上線
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: 組成網站
+        run: python web/build_site.py --base /toolbox --out _site/toolbox
+      - name: 準備測試環境
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          pip install -q playwright==1.66.1 pillow==13.0.0
+          playwright install --with-deps chromium
+      - name: 實際操作每一套工具
+        run: python web/test_site.py _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site/toolbox
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

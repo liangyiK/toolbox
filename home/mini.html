@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的工具箱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='11' y='4' width='10' height='6' rx='2' fill='none' stroke='%23333' stroke-width='3'/%3E%3Crect x='2' y='9' width='28' height='19' rx='3' fill='%23c4261d'/%3E%3Crect x='2' y='16' width='28' height='3' fill='%238f1711'/%3E%3Crect x='13' y='14' width='6' height='7' rx='1' fill='%23f3f1ee'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171514);--ink:light-dark(#1b1918,#f2efec);--soft:light-dark(#5f5a56,#b3aca6);--line:light-dark(#d9d4cf,#3b3633);--field:light-dark(#f5f3f1,#221f1d);--red:light-dark(#c4261d,#a3201a);--deep:light-dark(#a11c15,#7f1610);--steel:#e9e6e3;--act:light-dark(#1b1918,#f2efec);--actink:light-dark(#fff,#1b1918);--ok:light-dark(#dff3e2,#17351f);--no:light-dark(#fde2df,#46201c)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI","Microsoft JhengHei UI","PingFang TC","Noto Sans TC",sans-serif;display:grid;grid-template-columns:272px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #f2a71b;outline-offset:2px}
+aside{background:var(--red);color:#fff;padding:20px 0 20px 16px;overflow-y:auto;height:100vh;position:sticky;top:0}
+aside h1{font-size:24px;line-height:1.1;margin:0 16px 14px 4px}
+#find{width:calc(100% - 16px);height:44px;border:0;border-radius:6px;background:var(--deep);color:#fff;padding:0 12px;margin-bottom:12px}
+#find::placeholder{color:#ffd9d5}
+nav{display:grid;gap:5px}
+.drawer{display:flex;align-items:center;gap:12px;min-height:46px;margin-right:16px;border:0;border-radius:5px 0 0 5px;border-bottom:3px solid var(--deep);background:color-mix(in srgb,var(--red),#fff 9%);color:#fff;text-align:left;padding:0 12px;cursor:pointer}
+.drawer::before{content:"";flex:none;width:26px;height:8px;border-radius:2px;background:linear-gradient(#fff,#b9b3ae);box-shadow:0 2px 0 var(--deep)}
+.drawer:hover{background:color-mix(in srgb,var(--red),#fff 17%)}
+.drawer[aria-current=page]{margin-right:0;background:var(--bg);color:var(--ink);border-color:transparent;font-weight:600}
+.drawer[aria-current=page]::before{background:var(--red);box-shadow:none}
+#none{margin:8px 16px 0 4px}
+main{padding:28px clamp(16px,4vw,52px) 48px;max-width:1080px;width:100%}
+main h2{font-size:32px;line-height:1.1;margin:0 0 6px}
+.lead{color:var(--soft);margin:0 0 22px}
+.tool{display:grid;gap:16px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{display:grid;gap:4px;align-content:start;font-size:14px;color:var(--soft)}
+.field>*:last-child{color:var(--ink);font-size:16px}
+.check{display:flex;gap:8px;align-items:center;min-height:44px}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+input:not([type=checkbox],[type=range],[type=file],#find),select,textarea{background:var(--field);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 12px;width:100%}
+textarea{min-height:210px;resize:vertical;line-height:1.6}
+.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:15px!important}
+input[type=range]{width:180px;height:44px;accent-color:var(--red)}
+.row input[type=number]{width:120px}.row select{width:auto}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 16px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.main{background:var(--act);color:var(--actink);border-color:var(--act);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.drop{display:grid;place-content:center;justify-items:center;gap:4px;text-align:center;min-height:150px;border:2px dashed var(--line);border-radius:8px;background:var(--field);padding:16px;cursor:pointer}
+.drop.over{border-color:var(--red)}
+.drop:focus-within{outline:3px solid #f2a71b}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop small,.note{color:var(--soft);font-size:14px;margin:0}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item img{width:56px;height:56px;object-fit:cover;border-radius:4px;background:var(--field)}
+.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .row{gap:6px;flex-wrap:nowrap}
+.stats{display:flex;flex-wrap:wrap;gap:10px 32px}
+.stats div{display:grid}.stats b{font-size:28px;line-height:1.15;font-variant-numeric:tabular-nums}.stats span{font-size:14px;color:var(--soft)}
+.err{background:var(--no);border-radius:6px;padding:10px 14px;margin:0;overflow-wrap:anywhere}
+.big{font-size:clamp(52px,11vw,112px);line-height:1;font-weight:300;font-variant-numeric:tabular-nums}
+.result{font-size:26px;line-height:1.3;margin:0;overflow-wrap:anywhere}
+.diff{border:1px solid var(--line);border-radius:6px;overflow-x:auto}
+.diff div{white-space:pre-wrap;overflow-wrap:anywhere;padding:2px 12px 2px 32px;text-indent:-20px}
+.diff .add{background:var(--ok)}.diff .del{background:var(--no)}
+.pw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.pw code{font-size:18px;overflow-wrap:anywhere}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 28px}
+.units div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+.units b{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}
+.qr{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;max-width:320px;image-rendering:pixelated;display:block}
+.notes{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+.notes .list{display:grid;gap:4px;align-content:start}
+.notes .list button{min-height:44px;border:0;border-radius:6px;background:none;text-align:left;padding:0 12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notes .list button:hover,.notes .list [aria-current=true]{background:var(--field)}
+.notes .list [aria-current=true]{font-weight:600}
+.notes textarea{min-height:380px}
+section.sub{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:12px}
+section.sub h3{margin:0;font-size:19px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--act);color:var(--actink);border-radius:6px;padding:10px 18px;max-width:90vw}
+@media(max-width:800px){
+ body{display:block}
+ aside{position:static;height:auto;padding:14px 16px 0}
+ aside h1{margin:0 0 10px;font-size:21px}#find{width:100%}
+ nav{display:flex;overflow-x:auto;scrollbar-width:none;padding-top:3px}
+ .drawer,.drawer[aria-current=page]{flex:none;margin:0;border-radius:5px 5px 0 0;border-bottom:0}.drawer::before{display:none}
+ #none{margin:0;padding-bottom:12px}
+ main{padding-top:22px}main h2{font-size:28px}
+}
+@media(max-width:600px){.two,.notes{grid-template-columns:minmax(0,1fr)}textarea{min-height:150px}.notes textarea{min-height:280px}.item{grid-template-columns:44px minmax(0,1fr)}.item img{width:44px;height:44px}.item>.row{grid-column:1/-1}}
+body.in{display:block}.in aside{display:none}.in main{margin-inline:auto}
+</style>
+</head>
+<body>
+<aside>
+  <h1>我的工具箱</h1>
+  <input id="find" type="search" placeholder="找工具（按 / 鍵）" aria-label="找工具" autocomplete="off">
+  <nav id="nav" aria-label="工具"></nav>
+  <p id="none" hidden>沒有符合的工具</p>
+</aside>
+<main><h2 id="title"></h2><p class="lead" id="lead"></p><div id="stage"></div></main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+'use strict';
+if(self!==top)document.body.classList.add('in');
+/* ---------- 共用 ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(props||{})){
+    if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='class')e.className=v;
+    else if(k in e)e[k]=v;
+    else e.setAttribute(k,v);
+  }
+  e.append(...kids.flat().filter(x=>x!=null));
+  return e;
+}
+const field=(label,control)=>h('label',{class:'field'},h('span',{},label),control);
+const check=(label,input)=>h('label',{class:'check'},input,label);
+const btn=(label,onclick,main)=>h('button',{type:'button',class:main?'btn main':'btn',onclick},label);
+const select=(id,options,value,onchange)=>{const s=h('select',{id},options.map(([v,t])=>h('option',{value:v},t)));s.value=value;s.addEventListener('change',onchange);return s};
+const area=(id,placeholder,oninput,cls='')=>h('textarea',{id,placeholder,oninput,class:cls,spellcheck:false});
+const store={get(k,d){try{const v=localStorage.getItem('toolbox.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('toolbox.'+k,JSON.stringify(v));return true}catch{return false}}};
+let toastTimer;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.hidden=true,2200)}
+async function copy(t){
+  if(!t){toast('沒有內容可以複製');return}
+  try{await navigator.clipboard.writeText(t)}
+  catch{const a=h('textarea',{value:t,style:'position:fixed;opacity:0'});document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok){toast('複製失敗，請手動選取');return}}
+  toast('已複製');
+}
+function download(blob,name){const url=URL.createObjectURL(blob),a=h('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB';
+const base=n=>n.replace(/\.[^.]+$/,'');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function dropzone(id,onfiles){
+  const input=h('input',{type:'file',id,multiple:true,accept:'image/*',onchange(){onfiles([...input.files]);input.value=''}});
+  return h('label',{class:'drop',
+    ondragover(e){e.preventDefault();this.classList.add('over')},ondragleave(){this.classList.remove('over')},
+    ondrop(e){e.preventDefault();e.stopPropagation();this.classList.remove('over');onfiles([...e.dataTransfer.files])}},
+    input,h('b',{},'把圖片拖進來，或點這裡選擇'),h('small',{},'可以一次多張，也可以直接按 Ctrl+V 貼上'));
+}
+async function toCanvas(file,max){
+  const bmp=await createImageBitmap(file),k=max?Math.min(1,max/Math.max(bmp.width,bmp.height)):1;
+  const c=h('canvas',{width:Math.max(1,Math.round(bmp.width*k)),height:Math.max(1,Math.round(bmp.height*k))});
+  c.src0=[bmp.width,bmp.height];c.bmp=bmp;return c;
+}
+const paint=(c,white)=>{const x=c.getContext('2d');if(white){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.imageSmoothingQuality='high';x.drawImage(c.bmp,0,0,c.width,c.height);c.bmp.close();return c};
+const toBlob=(c,type,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('無法轉檔')),type,q));
+
+/* ---------- 圖片壓縮 ---------- */
+function imageTool(el){
+  const o=store.get('image',{type:'image/webp',q:80,max:1920});let list=[],run=0,timer;
+  const rows=h('div'),sum=h('p',{class:'note'}),qText=h('span',{},'');
+  const type=select('img-type',[['image/webp','WebP（最小）'],['image/jpeg','JPG（最通用）'],['image/png','PNG（不失真）']],o.type,changed);
+  const q=h('input',{id:'img-q',type:'range',min:30,max:100,value:o.q,oninput:changed});
+  const max=select('img-max',[['0','保持原尺寸'],['2560','2560 px'],['1920','1920 px'],['1280','1280 px'],['800','800 px']],String(o.max),changed);
+  const all=btn('全部下載',async()=>{for(const i of list)if(i.out){download(i.out,i.name);await wait(250)}},true);
+  const clear=btn('清空',()=>{list.forEach(i=>URL.revokeObjectURL(i.url));list=[];run++;draw()});
+  function changed(){o.type=type.value;o.q=+q.value;o.max=+max.value;store.set('image',o);label();clearTimeout(timer);timer=setTimeout(()=>{list.forEach(i=>{i.out=null;i.err=''});work()},250)}
+  function label(){const png=o.type==='image/png';q.disabled=png;qText.textContent=png?'品質（PNG 不適用）':'品質 '+o.q}
+  function add(files){const ok=files.filter(f=>f.type.startsWith('image/'));if(ok.length<files.length)toast('已略過不是圖片的檔案');list.push(...ok.map(f=>({f,url:URL.createObjectURL(f)})));work()}
+  async function work(){
+    const me=++run;draw();
+    for(const i of [...list]){
+      if(i.out||i.err)continue;
+      try{
+        const c=paint(await toCanvas(i.f,o.max),o.type==='image/jpeg'),b=await toBlob(c,o.type,o.q/100);
+        if(me!==run)return;
+        const same=b.type===i.f.type&&c.width===c.src0[0];
+        i.kept=same&&b.size>=i.f.size;i.out=i.kept?i.f:b;i.dim=c.width+' × '+c.height;
+        i.name=i.kept?i.f.name:base(i.f.name)+'.'+{'image/webp':'webp','image/jpeg':'jpg','image/png':'png'}[b.type];
+      }catch{if(me!==run)return;i.err='這個瀏覽器讀不了這種圖片格式'}
+      draw();
+    }
+  }
+  function draw(){
+    rows.replaceChildren(...list.map(i=>h('div',{class:'item'},h('img',{src:i.url,alt:''}),
+      h('div',{},h('b',{},i.f.name),h('span',{class:'note'},i.err||(!i.out?'處理中…':i.kept?`${size(i.f.size)}，已經夠小，保留原檔`:`${size(i.f.size)} → ${size(i.out.size)}（${change(i.f.size,i.out.size)}），${i.dim}`))),
+      h('div',{class:'row'},Object.assign(btn('下載',()=>download(i.out,i.name)),{disabled:!i.out})))));
+    const done=list.filter(i=>i.out),a=done.reduce((s,i)=>s+i.f.size,0),b=done.reduce((s,i)=>s+i.out.size,0);
+    sum.textContent=done.length?`${done.length} 張，共 ${size(a)} → ${size(b)}（${change(a,b)}）`:'';
+    all.disabled=!done.length;clear.disabled=!list.length;
+  }
+  const change=(a,b)=>b<=a?'省 '+Math.min(99,Math.round((1-b/a)*100))+'%':'變大 '+Math.round((b/a-1)*100)+'%';
+  el.append(dropzone('img-file',add),h('div',{class:'row'},field('輸出格式',type),field('最長邊',max),h('label',{class:'field'},qText,q)),h('div',{class:'row'},all,clear,sum),rows);
+  label();draw();return{files:add};
+}
+
+/* ---------- 圖片轉 PDF ---------- */
+function makePdf(pages){
+  const enc=new TextEncoder(),parts=[],off=[];let len=0;
+  const put=d=>{const b=typeof d==='string'?enc.encode(d):d;parts.push(b);len+=b.length};
+  const obj=(n,...d)=>{off[n]=len;put(n+' 0 obj\n');d.forEach(put);put('\nendobj\n')};
+  const f=n=>n.toFixed(2);
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+  obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+  pages.forEach((p,i)=>{
+    const n=3+i*3,s=`q ${f(p.dw)} 0 0 ${f(p.dh)} ${f(p.x)} ${f(p.y)} cm /I Do Q`;
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${f(p.pw)} ${f(p.ph)}]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+    obj(n+1,`<</Length ${s.length}>>stream\n${s}\nendstream`);
+    obj(n+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.jpg.length}>>stream\n`,p.jpg,'\nendstream');
+  });
+  const x=len;
+  put(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'});
+}
+function pdfTool(el){
+  let list=[];const rows=h('div'),msg=h('p',{class:'note'});
+  const paper=select('pdf-paper',[['a4','A4（自動直橫）'],['fit','跟圖片一樣大']],store.get('pdf','a4'),()=>{store.set('pdf',paper.value);margin.disabled=paper.value==='fit'});
+  const margin=select('pdf-margin',[['0','無'],['20','窄'],['40','一般']],'20',()=>{});
+  const name=h('input',{id:'pdf-name',value:'圖片合併',type:'text'});
+  const go=btn('產生 PDF',make,true);
+  async function make(){
+    go.disabled=true;const pages=[],bad=[];
+    for(const[i,it]of list.entries()){
+      msg.textContent=`處理第 ${i+1} / ${list.length} 張…`;
+      try{
+        const c=paint(await toCanvas(it.f,2400),true),jpg=new Uint8Array(await(await toBlob(c,'image/jpeg',.88)).arrayBuffer());
+        const w=c.width,H=c.height;let pw,ph,m=0;
+        if(paper.value==='fit'){pw=w*.75;ph=H*.75}else{[pw,ph]=w>H?[841.89,595.28]:[595.28,841.89];m=+margin.value}
+        const k=Math.min((pw-2*m)/w,(ph-2*m)/H),dw=w*k,dh=H*k;
+        pages.push({jpg,w,h:H,pw,ph,dw,dh,x:(pw-dw)/2,y:(ph-dh)/2});
+      }catch{bad.push(it.f.name)}
+    }
+    if(pages.length){const b=makePdf(pages);download(b,(name.value.trim().replace(/[\\/:*?"<>|]/g,'_')||'圖片合併')+'.pdf');msg.textContent=`完成：${pages.length} 頁，${size(b.size)}`+(bad.length?`。讀不了：${bad.join('、')}`:'')}
+    else msg.textContent='這些圖片都讀不了，請換成 JPG 或 PNG';
+    go.disabled=!list.length;
+  }
+  function add(files){const ok=files.filter(f=>f.type.startsWith('image/'));if(ok.length<files.length)toast('已略過不是圖片的檔案');list.push(...ok.map(f=>({f,url:URL.createObjectURL(f)})));msg.textContent='';draw()}
+  function move(i,d){const[x]=list.splice(i,1);list.splice(i+d,0,x);draw()}
+  function draw(){
+    rows.replaceChildren(...list.map((it,i)=>h('div',{class:'item'},h('img',{src:it.url,alt:''}),h('div',{},h('b',{},it.f.name),h('span',{class:'note'},`第 ${i+1} 頁`)),
+      h('div',{class:'row'},Object.assign(btn('上移',()=>move(i,-1)),{disabled:!i}),Object.assign(btn('下移',()=>move(i,1)),{disabled:i===list.length-1}),btn('移除',()=>{URL.revokeObjectURL(it.url);list.splice(i,1);draw()})))));
+    go.disabled=!list.length;
+  }
+  margin.disabled=paper.value==='fit';
+  el.append(dropzone('pdf-file',add),h('div',{class:'row'},field('頁面大小',paper),field('留白',margin),field('檔名',name),go),msg,rows);draw();return{files:add};
+}
+
+/* ---------- QR Code（位元組模式、容錯 M） ---------- */
+const EC=[0,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28];
+const BL=[0,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49];
+function qrMatrix(text){
+  const data=[...new TextEncoder().encode(text)];
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>1){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>6)r-=36}return r};
+  const cap=v=>Math.floor(raw(v)/8)-EC[v]*BL[v];
+  let v=1;while(v<=40&&4+(v<10?8:16)+data.length*8>cap(v)*8)v++;
+  if(v>40)throw Error('內容太長，QR Code 放不下（最多約 2,300 個英文字或 770 個中文字）');
+  const bits=[],push=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>>i&1)};
+  push(4,4);push(data.length,v<10?8:16);data.forEach(b=>push(b,8));
+  push(0,Math.min(4,cap(v)*8-bits.length));push(0,(8-bits.length%8)%8);
+  const words=[];for(let i=0;i<bits.length;i+=8)words.push(parseInt(bits.slice(i,i+8).join(''),2));
+  for(let p=236;words.length<cap(v);p^=236^17)words.push(p);
+  const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*285);z^=(y>>>i&1)*x}return z};
+  const el=EC[v],nb=BL[v],div=Array(el).fill(0);div[el-1]=1;
+  for(let i=0,root=1;i<el;i++){for(let j=0;j<el;j++){div[j]=mul(div[j],root);if(j+1<el)div[j]^=div[j+1]}root=mul(root,2)}
+  const rest=d=>{const r=Array(el).fill(0);for(const b of d){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+  const total=Math.floor(raw(v)/8),short=nb-total%nb,sl=Math.floor(total/nb),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=words.slice(k,k+sl-el+(i<short?0:1));k+=d.length;const e=rest(d);if(i<short)d.push(0);blocks.push(d.concat(e))}
+  const out=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=short)out.push(b[i])});
+  const n=17+4*v,m=Array.from({length:n},()=>Array(n).fill(0)),fn=m.map(r=>r.slice());
+  const set=(x,y,d)=>{if(x>=0&&y>=0&&x<n&&y<n){m[y][x]=+d;fn[y][x]=1}};
+  for(let i=0;i<n;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+  for(const[cx,cy]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<5;y++)for(let x=-4;x<5;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(cx+x,cy+y,d!==2&&d!==4)}
+  if(v>1){const c=Math.floor(v/7)+2,step=v===32?26:Math.ceil((4*v+4)/(c*2-2))*2,pos=[6];for(let p=n-7;pos.length<c;p-=step)pos.splice(1,0,p);
+    pos.forEach((cx,i)=>pos.forEach((cy,j)=>{if((!i&&!j)||(!i&&j===c-1)||(i===c-1&&!j))return;for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)set(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y))!==1)}))}
+  const format=k=>{let r=k;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(k<<10|r)^0x5412,g=i=>b>>>i&1;
+    for(let i=0;i<6;i++)set(8,i,g(i));set(8,7,g(6));set(8,8,g(7));set(7,8,g(8));for(let i=9;i<15;i++)set(14-i,8,g(i));
+    for(let i=0;i<8;i++)set(n-1-i,8,g(i));for(let i=8;i<15;i++)set(8,n-15+i,g(i));set(8,n-8,1)};
+  format(0);
+  if(v>6){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;for(let i=0;i<18;i++){const a=n-11+i%3,c=Math.floor(i/3);set(a,c,b>>>i&1);set(c,a,b>>>i&1)}}
+  let i=0;for(let R=n-1;R>=1;R-=2){if(R===6)R=5;for(let t=0;t<n;t++)for(let j=0;j<2;j++){const x=R-j,y=(R+1&2)===0?n-1-t:t;if(!fn[y][x]&&i<out.length*8){m[y][x]=out[i>>>3]>>>(7-(i&7))&1;i++}}}
+  const masks=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+  const flip=k=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!fn[y][x]&&masks[k](x,y)===0)m[y][x]^=1};
+  const score=()=>{let s=0,dark=0;const lines=[...m.map(r=>r.join('')),...m.map((_,x)=>m.map(r=>r[x]).join(''))];
+    for(const l of lines){for(const r of l.match(/0{5,}|1{5,}/g)||[])s+=r.length-2;for(const p of['10111010000','00001011101'])for(let a=l.indexOf(p);a>=0;a=l.indexOf(p,a+1))s+=40}
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){dark+=m[y][x];if(x&&y&&m[y][x]===m[y-1][x]&&m[y][x]===m[y][x-1]&&m[y][x]===m[y-1][x-1])s+=3}
+    return s+Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10};
+  let best=0,low=Infinity;for(let k=0;k<8;k++){flip(k);format(k);const s=score();if(s<low){low=s;best=k}flip(k)}
+  flip(best);format(best);return m;
+}
+function qrTool(el){
+  let matrix=null;const cv=h('canvas',{class:'qr',role:'img','aria-label':'QR Code'}),err=h('p',{class:'err',hidden:true});
+  const mode=select('qr-mode',[['text','網址或文字'],['wifi','Wi-Fi 連線']],'text',draw);
+  const text=h('textarea',{id:'qr-text',value:'https://www.google.com',oninput:draw,style:'min-height:120px'});
+  const ssid=h('input',{id:'qr-ssid',type:'text',oninput:draw,autocomplete:'off'}),pass=h('input',{id:'qr-pass',type:'text',oninput:draw,autocomplete:'off'});
+  const textBox=field('內容',text),wifiBox=h('div',{class:'two'},field('Wi-Fi 名稱',ssid),field('密碼（沒有就留空）',pass));
+  const png=btn('下載 PNG',()=>render(h('canvas'),Math.max(4,Math.ceil(1000/(matrix.length+8)))).toBlob(b=>download(b,'qrcode.png')),true);
+  const svg=btn('下載 SVG',()=>{const n=matrix.length+8;let d='';matrix.forEach((r,y)=>r.forEach((c,x)=>{if(c)d+=`M${x+4} ${y+4}h1v1h-1z`}));download(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n}v${n}H0z"/><path d="${d}"/></svg>`],{type:'image/svg+xml'}),'qrcode.svg')});
+  function render(c,k){const n=matrix.length+8;c.width=c.height=n*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n*k,n*k);x.fillStyle='#000';matrix.forEach((r,y)=>r.forEach((v,i)=>{if(v)x.fillRect((i+4)*k,(y+4)*k,k,k)}));return c}
+  function draw(){
+    const wifi=mode.value==='wifi';textBox.hidden=wifi;wifiBox.hidden=!wifi;
+    const q=s=>s.replace(/([\\;,:"])/g,'\\$1');
+    const value=wifi?(ssid.value?`WIFI:T:${pass.value?'WPA':'nopass'};S:${q(ssid.value)};${pass.value?`P:${q(pass.value)};`:''};`:''):text.value;
+    matrix=null;err.hidden=true;
+    if(value)try{matrix=qrMatrix(value);render(cv,8)}catch(e){err.textContent=e.message;err.hidden=false}
+    cv.hidden=!matrix;png.disabled=svg.disabled=!matrix;
+  }
+  el.append(h('div',{class:'row'},field('類型',mode)),h('div',{class:'two'},h('div',{class:'tool'},textBox,wifiBox,h('div',{class:'row'},png,svg)),h('div',{},cv,err)));draw();
+}
+
+/* ---------- 文字整理 ---------- */
+function textTool(el){
+  const undo=[],stats=h('div',{class:'stats'});
+  const t=area('text-in','把文字貼在這裡',()=>{store.set('text',t.value);count()});t.value=store.get('text','');
+  const act=(name,fn)=>btn(name,()=>{const r=fn(t.value);if(r===t.value){toast('沒有需要改的地方');return}undo.push(t.value);t.value=r;t.dispatchEvent(new Event('input'));back.disabled=false});
+  const back=btn('復原',()=>{t.value=undo.pop();t.dispatchEvent(new Event('input'));back.disabled=!undo.length});back.disabled=true;
+  const lines=fn=>s=>fn(s.split(/\r?\n/)).join('\n');
+  function count(){
+    const s=t.value,n=s?s.split('\n').length:0;
+    const data=[['字元',[...s].length],['不含空白',[...s.replace(/\s/g,'')].length],['中文字',(s.match(/\p{Script=Han}/gu)||[]).length],['英文單字',(s.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g)||[]).length],['行',n]];
+    stats.replaceChildren(...data.map(([k,v])=>h('div',{},h('b',{},v.toLocaleString()),h('span',{},k))));
+  }
+  el.append(stats,t,h('div',{class:'row'},btn('複製',()=>copy(t.value),true),back,
+    act('去掉空白行',lines(l=>l.filter(x=>x.trim()))),act('去掉重複行',lines(l=>[...new Set(l)])),act('每行去頭尾空白',lines(l=>l.map(x=>x.trim()))),
+    act('依筆畫排序',lines(l=>l.sort(new Intl.Collator('zh-Hant-TW',{numeric:true}).compare))),
+    act('全形英數轉半形',s=>s.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\u3000/g,' ')),
+    act('合併成一行',s=>s.split(/\s*\r?\n\s*/).filter(Boolean).join(' ')),act('清空',()=>'')));count();
+}
+
+/* ---------- 文字比對 ---------- */
+function diffLines(a,b){
+  let s=0,e=0;while(s<a.length&&s<b.length&&a[s]===b[s])s++;while(e<a.length-s&&e<b.length-s&&a[a.length-1-e]===b[b.length-1-e])e++;
+  const A=a.slice(s,a.length-e),B=b.slice(s,b.length-e),n=A.length,m=B.length;
+  if(n*m>9e6)throw Error('兩邊差異太大，超過約 3,000 行，請分段比對');
+  const w=m+1,d=new Uint16Array((n+1)*w);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i*w+j]=A[i]===B[j]?d[(i+1)*w+j+1]+1:Math.max(d[(i+1)*w+j],d[i*w+j+1]);
+  const r=a.slice(0,s).map(x=>[' ',x]);let i=0,j=0;
+  while(i<n||j<m){if(i<n&&j<m&&A[i]===B[j]){r.push([' ',A[i]]);i++;j++}else if(i<n&&(j>=m||d[(i+1)*w+j]>=d[i*w+j+1]))r.push(['-',A[i++]]);else r.push(['+',B[j++]])}
+  return r.concat(a.slice(a.length-e).map(x=>[' ',x]));
+}
+function diffTool(el){
+  let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(run,200)};
+  const a=area('diff-a','原本的內容',later),b=area('diff-b','修改後的內容',later),out=h('div',{class:'diff'}),msg=h('p',{class:'note'});
+  const only=h('input',{type:'checkbox',id:'diff-only',onchange:run});
+  function run(){
+    out.replaceChildren();out.hidden=true;if(!a.value&&!b.value){msg.textContent='兩邊貼上文字後，會自動標出差異。';return}
+    try{const r=diffLines(a.value.split(/\r?\n/),b.value.split(/\r?\n/)),p=r.filter(x=>x[0]==='+').length,m=r.filter(x=>x[0]==='-').length;
+      msg.textContent=p||m?`新增 ${p} 行，刪除 ${m} 行`:'兩邊完全一樣';
+      const show=r.filter(x=>!only.checked||x[0]!==' ');out.hidden=!show.length;
+      out.append(...show.map(([k,t])=>h('div',{class:k==='+'?'add':k==='-'?'del':''},(k===' '?'\u2007':k)+' '+t)));
+    }catch(e){msg.textContent=e.message}
+  }
+  el.append(h('div',{class:'two'},field('原本',a),field('修改後',b)),h('div',{class:'row'},check('只看有差異的行',only),msg),out);run();
+}
+
+/* ---------- JSON / CSV ---------- */
+function parseCsv(s){
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<s.length;i++){const x=s[i];
+    if(q){if(x==='"'){if(s[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"'&&!c)q=true;else if(x===','){row.push(c);c=''}
+    else if(x==='\n'||x==='\r'){if(x==='\r'&&s[i+1]==='\n')i++;row.push(c);rows.push(row);row=[];c=''}else c+=x}
+  if(q)throw Error('CSV 有沒關閉的雙引號');
+  if(c||row.length){row.push(c);rows.push(row)}
+  return rows.filter(r=>r.length>1||r[0]!=='');
+}
+function toCsv(v){
+  if(!Array.isArray(v)||!v.length||v.some(x=>x===null||typeof x!=='object'||Array.isArray(x)))throw Error('轉 CSV 需要「物件的陣列」，例如 [{"品名":"筆","數量":2}]');
+  const keys=[...new Set(v.flatMap(Object.keys))],q=x=>{const s=x==null?'':typeof x==='object'?JSON.stringify(x):String(x);return/[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  return[keys,...v.map(o=>keys.map(k=>o[k]))].map(r=>r.map(q).join(',')).join('\r\n');
+}
+function jsonTool(el){
+  const a=area('json-in','貼上 JSON 或 CSV',()=>{err.hidden=true},'mono'),b=area('json-out','結果會出現在這裡',()=>{},'mono'),err=h('p',{class:'err',hidden:true});let ext='json';b.readOnly=true;
+  const act=(name,fn,x,main)=>btn(name,()=>{err.hidden=true;b.value='';if(!a.value.trim()){toast('請先貼上內容');return}try{b.value=fn(a.value.replace(/^\uFEFF/,''));ext=x}catch(e){err.textContent='無法處理：'+e.message;err.hidden=false}},main);
+  el.append(h('div',{class:'row'},act('排版',s=>JSON.stringify(JSON.parse(s),null,2),'json',true),act('壓成一行',s=>JSON.stringify(JSON.parse(s)),'json'),act('JSON 轉 CSV',s=>toCsv(JSON.parse(s)),'csv'),
+    act('CSV 轉 JSON',s=>{const[k,...r]=parseCsv(s);if(!k)throw Error('沒有資料');return JSON.stringify(r.map(x=>Object.fromEntries(k.map((n,i)=>[n,x[i]??'']))),null,2)},'json')),
+    err,h('div',{class:'two'},field('輸入',a),field('結果',b)),h('div',{class:'row'},btn('複製結果',()=>copy(b.value)),btn('下載結果',()=>b.value?download(new Blob([(ext==='csv'?'\uFEFF':'')+b.value],{type:'text/plain'}),'result.'+ext):toast('還沒有結果'))));
+}
+
+/* ---------- 編碼 ---------- */
+function codeTool(el){
+  const utf=s=>new TextEncoder().encode(s),fns={
+    b64e:s=>{let r='';for(const x of utf(s))r+=String.fromCharCode(x);return btoa(r)},
+    b64d:s=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))),
+    urle:encodeURIComponent,urld:s=>decodeURIComponent(s.replace(/\+/g,' ')),
+    sha:async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',utf(s)))].map(x=>x.toString(16).padStart(2,'0')).join('')};
+  const mode=select('code-mode',[['b64e','文字 → Base64'],['b64d','Base64 → 文字'],['urle','文字 → 網址編碼'],['urld','網址編碼 → 文字'],['sha','SHA-256 雜湊']],'urld',run);
+  const a=area('code-in','輸入內容',run,'mono'),b=area('code-out','結果會自動出現',()=>{},'mono'),err=h('p',{class:'err',hidden:true});b.readOnly=true;let no=0;
+  async function run(){const me=++no;err.hidden=true;if(!a.value){b.value='';return}try{const r=await fns[mode.value](a.value);if(me===no)b.value=r}catch{if(me===no){b.value='';err.textContent='內容不是這種格式，請確認有沒有貼完整。';err.hidden=false}}}
+  el.append(h('div',{class:'row'},field('轉換方式',mode),btn('複製結果',()=>copy(b.value),true)),err,h('div',{class:'two'},field('輸入',a),field('結果',b)));
+}
+
+/* ---------- 密碼 ---------- */
+const rand=n=>{const lim=4294967296-4294967296%n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=lim);return b[0]%n};
+function passTool(el){
+  const o=store.get('pass',{len:16,up:true,num:true,sym:true,easy:true}),list=h('div'),info=h('p',{class:'note'}),lenText=h('span');
+  const len=h('input',{id:'pw-len',type:'range',min:8,max:48,value:o.len,oninput:make});
+  const box=(k,t)=>[k,h('input',{type:'checkbox',id:'pw-'+k,checked:o[k],onchange:make}),t];
+  const boxes=[box('up','大寫字母'),box('num','數字'),box('sym','符號'),box('easy','避開容易看錯的字（0O1lI）')];
+  function make(){
+    o.len=+len.value;boxes.forEach(([k,i])=>o[k]=i.checked);store.set('pass',o);lenText.textContent='長度 '+o.len;
+    const sets=['abcdefghijklmnopqrstuvwxyz',o.up&&'ABCDEFGHIJKLMNOPQRSTUVWXYZ',o.num&&'0123456789',o.sym&&'!@#$%^&*-_=+?'].filter(Boolean).map(s=>o.easy?s.replace(/[0O1lI]/g,''):s),all=sets.join('');
+    const one=()=>{const r=sets.map(s=>s[rand(s.length)]);while(r.length<o.len)r.push(all[rand(all.length)]);for(let i=r.length-1;i>0;i--){const j=rand(i+1);[r[i],r[j]]=[r[j],r[i]]}return r.join('')};
+    list.replaceChildren(...Array.from({length:5},()=>{const p=one();return h('div',{class:'pw'},h('code',{class:'mono'},p),btn('複製',()=>copy(p)))}));
+    const e=o.len*Math.log2(all.length);info.textContent=`強度約 ${Math.round(e)} 位元，${e<60?'偏弱，建議加長':e<80?'一般網站夠用':'很強'}。密碼只在這台電腦產生，不會儲存。`;
+  }
+  el.append(h('div',{class:'row'},h('label',{class:'field'},lenText,len),boxes.map(([,i,t])=>check(t,i))),h('div',{class:'row'},btn('換一批',make,true),info),list);make();
+}
+
+/* ---------- 單位 ---------- */
+const UNITS={
+ 長度:{公分:.01,公尺:1,公里:1000,公釐:.001,台尺:10/33,英吋:.0254,英尺:.3048,碼:.9144,英里:1609.344},
+ 重量:{公斤:1,公克:.001,台斤:.6,台兩:.0375,公噸:1000,磅:.45359237,盎司:.028349523125},
+ 面積:{坪:400/121,平方公尺:1,平方公分:.0001,公頃:10000,甲:9699.173553719,平方英尺:.09290304,英畝:4046.8564224},
+ 容量:{毫升:.001,公升:1,量杯_240ml:.24,大匙_15ml:.015,小匙_5ml:.005,美制加侖:3.785411784,美制液盎司:.0295735295625},
+ 溫度:{攝氏:0,華氏:0,克耳文:0},
+ 速度:{公里每小時:1/3.6,公尺每秒:1,英里每小時:.44704,節:1852/3600},
+ 檔案大小:{KB:1024,Byte:1,MB:1048576,GB:1073741824,TB:1099511627776}};
+function unitTool(el){
+  const o=store.get('unit',{k:'面積',u:'坪',v:'30'});if(!UNITS[o.k])o.k='面積';
+  const show=n=>!isFinite(n)?'':n!==0&&(Math.abs(n)>=1e15||Math.abs(n)<1e-6)?n.toExponential(5):Number(n.toPrecision(8)).toLocaleString('zh-TW',{maximumFractionDigits:9}),nice=s=>s.replace('_','（')+(s.includes('_')?'）':'');
+  const v=h('input',{id:'unit-v',type:'number',step:'any',value:o.v,oninput:run}),kind=select('unit-k',Object.keys(UNITS).map(k=>[k,k]),o.k,()=>{o.k=kind.value;fill();run()}),wrap=h('div'),out=h('div',{class:'units'});let unit;
+  function fill(){const keys=Object.keys(UNITS[o.k]);unit=select('unit-u',keys.map(k=>[k,nice(k)]),keys.includes(o.u)?o.u:keys[0],run);wrap.replaceChildren(field('單位',unit))}
+  function run(){
+    o.u=unit.value;o.v=v.value;store.set('unit',o);const n=v.value===''?NaN:+v.value,set=UNITS[o.k];
+    const conv=to=>{if(o.k!=='溫度')return n*set[o.u]/set[to];const c=o.u==='攝氏'?n:o.u==='華氏'?(n-32)*5/9:n-273.15;return to==='攝氏'?c:to==='華氏'?c*9/5+32:c+273.15};
+    out.replaceChildren(...Object.keys(set).filter(k=>k!==o.u).map(k=>h('div',{},h('span',{},nice(k)),h('b',{},show(conv(k))||'—'))));
+  }
+  fill();el.append(h('div',{class:'row'},field('種類',kind),field('數值',v),wrap),out);run();
+}
+
+/* ---------- 日期 ---------- */
+function dateTool(el){
+  const iso=d=>d.getUTCFullYear().toString().padStart(4,'0')+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');
+  const now=new Date(),today=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+  const parse=s=>s?new Date(s+'T00:00:00Z'):null,add=(d,n)=>new Date(d.getTime()+n*864e5);
+  const roc=y=>y>1911?`民國 ${y-1911} 年`:`民國前 ${1912-y} 年`;
+  const full=d=>`${d.getUTCFullYear()}/${d.getUTCMonth()+1}/${d.getUTCDate()}（${'日一二三四五六'[d.getUTCDay()]}），${roc(d.getUTCFullYear())}`;
+  const inp=(id,v,f)=>h('input',{type:'date',id,value:v,min:'0100-01-01',max:'9999-12-31',onchange:f,oninput:f});
+  const a=inp('date-a',iso(today),r1),b=inp('date-b',iso(new Date(Date.UTC(today.getUTCFullYear()+1,0,1))),r1),o1=h('p',{class:'result'}),n1=h('p',{class:'note'});
+  const c=inp('date-c',iso(today),r2),n=h('input',{type:'number',id:'date-n',value:'100',step:1,oninput:r2}),o2=h('p',{class:'result'});
+  const y=h('input',{type:'number',id:'date-y',value:String(today.getUTCFullYear()),step:1,oninput:()=>r3(0)}),z=h('input',{type:'number',id:'date-z',step:1,oninput:()=>r3(1)});
+  function r1(){const p=parse(a.value),q=parse(b.value);if(!p||!q){o1.textContent='請選兩個日期';n1.textContent='';return}const d=Math.round((q-p)/864e5),t=Math.abs(d),s=d<0?q:p;
+    let w=Math.floor(t/7)*5;for(let i=0;i<t%7;i++){const k=add(s,i).getUTCDay();if(k&&k<6)w++}
+    o1.textContent=d?`相差 ${t.toLocaleString()} 天`:'同一天';n1.textContent=d?`${Math.floor(t/7)} 週又 ${t%7} 天；其中週一到週五 ${w} 天（含起日、不含迄日，未扣國定假日）`:''}
+  function r2(){const p=parse(c.value),k=+n.value;if(!p||n.value===''||!Number.isInteger(k)){o2.textContent='請輸入日期和整數天數';return}const r=add(p,k);o2.textContent=isNaN(r)||r.getUTCFullYear()<100?'超出可以計算的範圍':full(r)}
+  function r3(back){if(back)y.value=z.value===''?'':+z.value+1911;else z.value=y.value===''?'':+y.value-1911}
+  el.append(h('p',{class:'result'},'今天是 '+full(today)),h('section',{class:'sub'},h('h3',{},'兩個日期差幾天'),h('div',{class:'row'},field('從',a),field('到',b)),o1,n1),
+    h('section',{class:'sub'},h('h3',{},'幾天後是哪一天'),h('div',{class:'row'},field('從',c),field('加幾天（負數是往前）',n)),o2),
+    h('section',{class:'sub'},h('h3',{},'西元與民國年'),h('div',{class:'row'},field('西元',y),field('民國',z))));r1();r2();r3(0);
+}
+
+/* ---------- 計時 ---------- */
+function timerTool(el){
+  let mode='down',total=25*60e3,left=total,end=0,start=0,passed=0,on=false,audio;const face=h('div',{class:'big',role:'timer'}),title=document.title;
+  const min=h('input',{id:'timer-min',type:'number',min:0,max:999,value:25,oninput:setTime}),sec=h('input',{id:'timer-sec',type:'number',min:0,max:59,value:0,oninput:setTime});
+  const kind=select('timer-kind',[['down','倒數'],['up','碼錶']],'down',()=>{mode=kind.value;opts.hidden=mode==='up';reset()});
+  const go=btn('開始',()=>on?pause():play(),true);
+  const presets=[1,3,5,10,25,50].map(m=>btn(m+' 分',()=>{min.value=m;sec.value=0;setTime()}));
+  const opts=h('div',{class:'row'},field('分',min),field('秒',sec),presets);
+  function setTime(){total=Math.max(0,Math.min(999,+min.value||0)*60e3+Math.max(0,Math.min(59,+sec.value||0))*1e3);reset()}
+  function play(){if(mode==='down'){if(left<=0)left=total;if(!left){toast('請先設定時間');return}end=Date.now()+left}else start=Date.now()-passed;on=true;try{audio??=new AudioContext();audio.resume()}catch{}tick()}
+  function pause(){if(mode==='down')left=Math.max(0,end-Date.now());else passed=Date.now()-start;on=false;tick()}
+  function reset(){on=false;left=total;passed=0;tick()}
+  function beep(){try{for(let i=0;i<4;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.5;o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.36)}}catch{}}
+  function tick(){
+    if(on&&mode==='down'&&end-Date.now()<=0){on=false;left=0;beep();toast('時間到')}
+    const ms=mode==='down'?(on?end-Date.now():left):(on?Date.now()-start:passed),s=mode==='down'?Math.ceil(ms/1e3):Math.floor(ms/1e3),p=x=>String(x).padStart(2,'0');
+    const text=(s>=3600?Math.floor(s/3600)+':':'')+p(Math.floor(s/60)%60)+':'+p(s%60);
+    if(face.textContent!==text)face.textContent=text;document.title=on?text+' '+title:title;
+    go.textContent=on?'暫停':(mode==='down'?left<total&&left>0:passed>0)?'繼續':'開始';
+  }
+  setInterval(()=>{if(on)tick()},200);
+  el.append(h('div',{class:'row'},field('模式',kind)),face,h('div',{class:'row'},go,btn('歸零',reset)),opts,h('p',{class:'note'},'切到其他工具時會繼續計時，時間到會發出聲音。關掉這個頁面就會停止。'));tick();
+}
+
+/* ---------- 記事 ---------- */
+function noteTool(el){
+  const valid=x=>Array.isArray(x)?x.filter(n=>n&&typeof n.text==='string').map(n=>({id:String(n.id||Math.random()),text:n.text})):[];
+  let notes=valid(store.get('notes',[])),cur=notes[0]?.id,gone=null;
+  const make=()=>({id:Date.now().toString(36)+rand(1e6),text:''});if(!notes.length){notes=[make()];cur=notes[0].id}
+  const list=h('div',{class:'list'}),t=area('note-text','寫點什麼，會自動儲存',()=>{one().text=t.value;save();draw()});
+  const one=()=>notes.find(n=>n.id===cur),save=()=>{if(!store.set('notes',notes))toast('儲存失敗，請先匯出備份')};
+  const undo=btn('復原刪除',()=>{notes.unshift(gone);cur=gone.id;gone=null;save();open()});
+  const file=h('input',{type:'file',id:'note-file',accept:'.json,application/json',hidden:true,async onchange(){
+    try{const x=valid(JSON.parse(await file.files[0].text()));if(!x.length)throw 0;const have=new Map(notes.map(n=>[n.id,n.text]));const add=x.filter(n=>have.get(n.id)!==n.text).map(n=>have.has(n.id)?{...make(),text:n.text}:n);notes=[...add,...notes.filter(n=>n.text.trim())];cur=notes[0].id;save();open();toast(`匯入 ${add.length} 則`)}catch{toast('這不是工具箱匯出的備份檔')}file.value=''}});
+  function open(){t.value=one().text;draw()}
+  function draw(){list.replaceChildren(...notes.map(n=>h('button',{type:'button','aria-current':String(n.id===cur),onclick(){cur=n.id;open()}},n.text.trim().split('\n')[0].slice(0,40)||'空白記事')));undo.hidden=!gone}
+  el.append(h('div',{class:'row'},btn('新增記事',()=>{notes.unshift(make());cur=notes[0].id;save();open();t.focus()},true),
+    btn('刪除這則',()=>{const i=notes.indexOf(one());if(one().text)gone=one();notes.splice(i,1);if(!notes.length)notes=[make()];cur=notes[Math.min(i,notes.length-1)].id;save();open()}),undo,
+    btn('匯出備份',()=>download(new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}),'工具箱記事備份.json')),btn('匯入備份',()=>file.click()),file),
+    h('div',{class:'notes'},list,t),h('p',{class:'note'},'記事只存在這台電腦的這個瀏覽器。清除瀏覽資料會一起刪掉，重要內容請匯出備份。'));open();
+}
+
+/* ---------- 導覽 ---------- */
+const TOOLS=[
+ ['image','圖片壓縮','縮小圖片檔案，也能換格式和尺寸。','image webp jpg png 轉檔 縮圖',imageTool],
+ ['pdf','圖片轉 PDF','把多張圖片依順序合併成一份 PDF。','pdf 合併 掃描 照片',pdfTool],
+ ['qr','QR Code','把網址、文字或 Wi-Fi 做成 QR Code。','qrcode 二維碼 條碼 wifi 網址',qrTool],
+ ['text','文字整理','算字數，清掉空白行、重複行和全形英數。','text 字數 統計 排序 半形',textTool],
+ ['diff','文字比對','逐行找出兩段文字哪裡不一樣。','diff compare 差異',diffTool],
+ ['json','JSON 與 CSV','排版、檢查格式，兩種格式互轉。','json csv excel 格式化',jsonTool],
+ ['code','編碼轉換','Base64、網址編碼和 SHA-256。','base64 url encode decode hash 解碼 雜湊',codeTool],
+ ['pass','密碼產生','一次產生五組隨機密碼。','password 隨機 亂數',passTool],
+ ['unit','單位換算','包含坪、台斤、台尺等常用單位。','unit 坪 台斤 長度 重量 溫度 面積',unitTool],
+ ['date','日期計算','算天數、推日期、換民國年。','date 天數 倒數日 民國 西元 星期',dateTool],
+ ['timer','計時器','倒數計時和碼錶。','timer 番茄鐘 碼錶 倒數 鬧鐘',timerTool],
+ ['note','記事','隨手記，自動儲存。','note memo 筆記 備忘',noteTool]
+].map(([id,name,lead,kw,make])=>({id,name,lead,kw,make}));
+let now;
+function show(id){
+  now=TOOLS.find(t=>t.id===id)||TOOLS[0];store.set('last',now.id);
+  if(!now.el){now.el=h('div',{class:'tool'});now.api=now.make(now.el)||{}}
+  $('#stage').replaceChildren(now.el);$('#title').textContent=now.name;$('#lead').textContent=now.lead;
+  for(const b of $('#nav').children){const me=b.dataset.id===now.id;me?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(me&&innerWidth<=800)$('#nav').scrollLeft=b.offsetLeft-$('#nav').offsetLeft-40}
+}
+const go=id=>{if(location.hash.slice(1)===id)show(id);else location.hash=id};
+$('#nav').append(...TOOLS.map(t=>{const b=h('button',{type:'button',class:'drawer',onclick:()=>go(t.id)},t.name);b.dataset.id=t.id;return b}));
+const find=$('#find');
+find.addEventListener('input',()=>{const q=find.value.trim().toLowerCase();let n=0;for(const b of $('#nav').children){const t=TOOLS.find(t=>t.id===b.dataset.id);b.hidden=!(t.name+t.lead+t.kw).toLowerCase().includes(q);n+=!b.hidden}$('#none').hidden=n>0});
+find.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){const b=[...$('#nav').children].find(b=>!b.hidden);if(b){find.value='';find.dispatchEvent(new Event('input'));go(b.dataset.id)}}else if(e.key==='Escape'){find.value='';find.dispatchEvent(new Event('input'))}});
+addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();find.focus()}});
+addEventListener('paste',e=>{const f=[...e.clipboardData?.files||[]];if(f.length&&now.api.files){e.preventDefault();now.api.files(f)}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();const f=[...e.dataTransfer?.files||[]];if(f.length&&now.api.files)now.api.files(f)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||store.get('last','image'));
+}
+</script>
+</body>
+</html>
