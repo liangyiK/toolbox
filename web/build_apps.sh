@@ -55,7 +55,6 @@ pdf)
   npm_files tesseract.js-core@7.0.0 "$d/ocr/core"
   cp "$work"/gs/assets/gs.{js,wasm} "$d/gs/"
   cp "$work"/cpdf/dist/* "$d/cpdf/"
-  cp "$work/cpdf/README.md" "$d/cpdf/" 2>/dev/null || true
   cp "$work/tess/dist/worker.min.js" "$d/ocr/"
   for lang in eng chi_tra; do
     npm_files "@tesseract.js-data/$lang@1.0.0" "$work/$lang"
