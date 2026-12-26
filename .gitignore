@@ -1,7 +1,8 @@
 _site/
+_apps/
 shots/
 __pycache__/
 *.tmp
-# AGPL：補齊 sources 裡的原始碼之前，不放進公開倉庫
+# 公開網站的這兩套由官方原始碼重建（見 sources），不用本機的舊包
 packs/pdf.zip
 packs/vert.zip

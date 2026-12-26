@@ -13,7 +13,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # 兩套 AGPL 工具從官方原始碼重建；修改內容或流程沒變就直接用上次的結果
+  apps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [pdf, vert]
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: _apps/${{ matrix.app }}
+          key: ${{ matrix.app }}-${{ hashFiles('web/build_apps.sh', 'sources/bentopdf/**', 'sources/vert/**') }}
+      - uses: actions/setup-node@v7
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          node-version: 26
+      - name: 重建
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm install -g bun@1.5.0
+          bash web/build_apps.sh ${{ matrix.app }} /toolbox _apps
+
   test:
+    needs: apps
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -21,8 +47,18 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - uses: actions/cache/restore@v6
+        with:
+          path: _apps/pdf
+          key: pdf-${{ hashFiles('web/build_apps.sh', 'sources/bentopdf/**', 'sources/vert/**') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v6
+        with:
+          path: _apps/vert
+          key: vert-${{ hashFiles('web/build_apps.sh', 'sources/bentopdf/**', 'sources/vert/**') }}
+          fail-on-cache-miss: true
       - name: 組成網站
-        run: python web/build_site.py --base /toolbox --out _site/toolbox
+        run: python web/build_site.py --base /toolbox --out _site/toolbox --apps _apps
       - name: 準備測試環境
         run: |
           sudo apt-get update -qq

@@ -1,6 +1,7 @@
 """在雲端實際操作網站上的每一套工具，任何一項失敗就不會上線。
 用法：python web/test_site.py _site   （網站在 _site/toolbox 底下，跟 GitHub Pages 一樣不送任何特別的標頭）"""
-import functools, http.server, io, json, math, os, struct, sys, tempfile, threading, time, traceback, wave, zipfile
+import functools, html, http.server, io, json, math, os, re, struct, sys, tempfile, threading, time, traceback, wave, zipfile
+from urllib.parse import unquote, urljoin
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
@@ -84,12 +85,28 @@ def ocr(page):
     return text[:40].replace('\n', ' ')
 
 
-def vert(name, starts):
-    def run(page):
+def vert(name, starts, framed=False):
+    def run(top):
+        page = top
         page.goto(SITE)  # 先經過首頁，會設定檔案上限和語言
         page.wait_for_selector('.go')
-        page.goto(SITE + 'vert/')
-        page.wait_for_timeout(2500)
+        if framed:  # 跟一般人一樣，從首頁開在分頁裡
+            page.goto(SITE + '#vert')
+            page.locator('#frames p').wait_for(state='detached', timeout=60_000)
+            page = page.frame(url=re.compile('/toolbox/vert/'))
+        else:  # 另開視窗：它會自己重新整理一次，換成比較快的引擎
+            page.goto(SITE + 'vert/')
+            end = time.time() + 20
+            while time.time() < end:
+                try:
+                    if page.evaluate('crossOriginIsolated'):
+                        break
+                except Exception:
+                    pass  # 正好在重新整理
+                top.wait_for_timeout(300)
+            else:
+                need(False, '另開視窗後沒有換成比較快的引擎')
+        top.wait_for_timeout(2500)
         page.locator('input[type=file]').first.set_input_files(tmp(name))
         page.wait_for_url('**/convert/**', timeout=30_000)
         page.wait_for_timeout(3000)
@@ -105,12 +122,60 @@ def vert(name, starts):
         except Exception:
             raise AssertionError('沒有轉完：' + page.inner_text('body')[:300])
         page.wait_for_timeout(500)
-        _, data = saved(page, lambda: page.evaluate(click, names))
+        _, data = saved(top, lambda: page.evaluate(click, names))
         z = zipfile.ZipFile(io.BytesIO(data)) if data[:2] == b'PK' else None
         inner = z.read(z.namelist()[0]) if z else data
         need(any(inner.startswith(s) for s in starts), f'轉出來的內容不對：{inner[:12]}')
         return (z.namelist()[0] if z else '') + f' {len(inner)} bytes'
     return run
+
+
+def vert_pages(page):
+    page.goto(SITE)
+    page.wait_for_selector('.go')
+    page.goto(SITE + 'vert/')
+    page.wait_for_timeout(6000)
+    for path, word in (('settings', '設定'), ('about', '關於'), ('convert', '轉換')):
+        page.locator(f'a[href="/toolbox/vert/{path}"]').first.click()
+        page.wait_for_url(f'**/toolbox/vert/{path}/**', timeout=20_000)
+        page.wait_for_timeout(800)
+        need(word in page.inner_text('body'), f'{path} 頁沒有內容')
+    need(page.locator('a[href="https://github.com/liangyiK/toolbox/tree/main/sources/vert"]').count() > 0, '頁尾沒有原始碼連結')
+    return '設定、關於、轉換三頁都打得開'
+
+
+def pdf_index(page):
+    page.goto(SITE + 'pdf/zh-TW/index.html')
+    page.wait_for_timeout(2500)
+    text = page.inner_text('body')
+    need('合併' in text and '壓縮' in text, '工具清單沒有出現：' + text[:120])
+    need('github.com/liangyiK/toolbox' in text, '頁尾沒有原始碼說明')
+    page.locator('a[href*="merge-pdf"]').first.click()
+    page.locator('#file-input').wait_for(state='attached', timeout=30_000)
+    return '從清單點進合併 PDF'
+
+
+def links(page):
+    top = os.path.join(ROOT, 'toolbox')
+    names = {os.path.relpath(os.path.join(d, n), top).replace(os.sep, '/') for d, _, fs in os.walk(top) for n in fs}
+    missing, checked, pages = {}, 0, 0
+    for name in names:
+        if not name.endswith('.html'):
+            continue
+        pages += 1
+        with open(os.path.join(top, name), encoding='utf-8', errors='replace') as f:
+            text = re.sub(r'<script(?![^>]*src)[^>]*>.*?</script>|<!--.*?-->', '', f.read(), flags=re.S)
+        for u in set(re.findall(r'<(?:script|link|img|a|iframe)\b[^>]*?\b(?:src|href)=["\']([^"\'#?]+)', text)):
+            u = html.unescape(u)
+            if re.match(r'[a-z]+:|//', u, re.I):
+                continue
+            checked += 1
+            full = unquote(urljoin('/toolbox/' + name, u))
+            f = full[9:]
+            if not full.startswith('/toolbox/') or not (not f or f in names or f.rstrip('/') + '/index.html' in names or f + '.html' in names):
+                missing.setdefault(full, name)
+    need(not missing, f'{len(missing)} 個連結找不到：{list(missing.items())[:6]}')
+    return f'{pages} 頁、{checked} 個連結都對得上'
 
 
 def squeeze(page):
@@ -252,14 +317,14 @@ TESTS = {
     '首頁': home, '合併 PDF': pdf('merge-pdf', ['a.pdf', 'b.pdf']), '整理頁面': pdf('organize-pdf', ['a.pdf']),
     'PDF 轉圖片': pdf('pdf-to-jpg', ['a.pdf'], b'PK'), '圖片轉 PDF': pdf('image-to-pdf', ['photo.jpg']),
     '壓縮 PDF': pdf('compress-pdf', ['a.pdf']), 'OCR': ocr,
-    '轉檔：圖片': vert('photo.png', (b'\xff\xd8', b'RIFF', b'\x89PNG')), '轉檔：音訊': vert('tone.wav', (b'ID3', b'\xff')),
-    '轉檔：Word': vert('doc.docx', ('你好'.encode(),)), '壓縮縮圖': squeeze, 'QR Code': qr, 'CyberChef': chef,
+    '轉檔：圖片': vert('photo.png', (b'\xff\xd8', b'RIFF', b'\x89PNG')), '轉檔：音訊': vert('tone.wav', (b'ID3', b'\xff'), True),
+    '轉檔：Word': vert('doc.docx', ('你好'.encode(),), True), '轉檔：圖片（分頁）': vert('photo.png', (b'\xff\xd8', b'RIFF', b'\x89PNG'), True), '轉檔：各頁面': vert_pages, 'PDF 工具清單': pdf_index, '全站連結': links, '壓縮縮圖': squeeze, 'QR Code': qr, 'CyberChef': chef,
     '手繪白板': board, '流程圖': flow, 'SVG 編輯': svg, '圖片編輯器': paint, '圖示庫': icons, '中文字型': fonts,
 }
 
 
 NEEDS = {'壓縮縮圖': 'compress', 'QR Code': 'qr', 'CyberChef': 'cyberchef', '手繪白板': 'whiteboard', '流程圖': 'drawio',
-         'SVG 編輯': 'svg', '圖片編輯器': 'image', '圖示庫': 'icons', '中文字型': 'fonts', '首頁': None}
+         'SVG 編輯': 'svg', '圖片編輯器': 'image', '圖示庫': 'icons', '中文字型': 'fonts', '首頁': None, '全站連結': None}
 with open(os.path.join(ROOT, 'toolbox', 'packs.json')) as f:
     PACKS = set(json.load(f))
 ALL = len(PACKS) == 11

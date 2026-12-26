@@ -1,2 +1,5 @@
 *.zip binary -delta
 *.bat text eol=crlf
+*.patch -text
+*.sh text eol=lf
+SHA256SUMS -text

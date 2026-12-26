@@ -1,0 +1,325 @@
+diff --git a/src/lib/components/functional/popups/VertdErrorDetails.svelte b/src/lib/components/functional/popups/VertdErrorDetails.svelte
+index 2a7c77a..7f349f5 100644
+--- a/src/lib/components/functional/popups/VertdErrorDetails.svelte
++++ b/src/lib/components/functional/popups/VertdErrorDetails.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++	import { withBase } from "#lib/util/path";
+ 	import { m } from "#lib/paraglide/messages";
+ 	import type { DialogProps } from "#lib/store/DialogProvider";
+ 	import { link, sanitize } from "#lib/store/index.svelte";
+@@ -79,7 +80,7 @@
+ 			link(
+ 				["privacy_link"],
+ 				m["convert.errors.vertd.details.footer"](),
+-				"/privacy",
++				withBase("/privacy"),
+ 				[true],
+ 			),
+ 		)}
+diff --git a/src/lib/components/layout/Footer.svelte b/src/lib/components/layout/Footer.svelte
+index ff8584b..30e408a 100644
+--- a/src/lib/components/layout/Footer.svelte
++++ b/src/lib/components/layout/Footer.svelte
+@@ -26,7 +26,7 @@
+ 		<p>•</p>
+ 		<a
+ 			class="font-normal hover:underline"
+-			href={GITHUB_URL_VERT}
++			href="https://github.com/liangyiK/toolbox/tree/main/sources/vert"
+ 			target="_blank"
+ 			rel="external"
+ 		>
+diff --git a/src/lib/components/layout/Gradients.svelte b/src/lib/components/layout/Gradients.svelte
+index 2b28715..4d54a1d 100644
+--- a/src/lib/components/layout/Gradients.svelte
++++ b/src/lib/components/layout/Gradients.svelte
+@@ -1,5 +1,6 @@
+ <script lang="ts">
+ 	import { page } from "$app/state";
++	import { withoutBase } from "#lib/util/path";
+ 	import { duration, transition } from "#lib/util/animation";
+ 	import VertVBig from "#lib/assets/vert-bg.svg?component";
+ 	import { files, gradientColor } from "#lib/store/index.svelte";
+@@ -7,6 +8,8 @@
+ 	import { fade } from "#lib/util/animation";
+ 	import { Tween } from "svelte/motion";
+ 
++	const pathname = $derived(withoutBase(page.url.pathname));
++
+ 	const colors: {
+ 		matcher: (path: string) => boolean;
+ 		color: string;
+@@ -45,7 +48,7 @@
+ 	]);
+ 
+ 	const color = $derived(
+-		Object.values(colors).find((p) => p.matcher(page.url.pathname)) || {
++		Object.values(colors).find((p) => p.matcher(pathname)) || {
+ 			matcher: () => false,
+ 			color: "transparent",
+ 			at: 0,
+@@ -68,7 +71,7 @@
+ 	);
+ </script>
+ 
+-{#if page.url.pathname === "/"}
++{#if pathname === "/"}
+ 	<div
+ 		class="fixed left-0 top-0 -z-30 flex h-screen w-screen items-center justify-center overflow-hidden"
+ 		transition:fade={{
+@@ -90,7 +93,7 @@
+ 	style:transition="background-color {duration}ms {transition}"
+ ></div>
+ 
+-{#if page.url.pathname === "/convert/" && files.files.length === 1}
++{#if pathname === "/convert/" && files.files.length === 1}
+ 	{@const bgMask =
+ 		"linear-gradient(to top, transparent 5%, rgba(0, 0, 0, 0.5) 100%)"}
+ 	<div
+@@ -116,7 +119,7 @@
+ 			easing: quintOut,
+ 		}}
+ 	></div>
+-{:else if (page.url.pathname === "/convert/" || page.url.pathname === "/jpegify/") && $showGradient}
++{:else if (pathname === "/convert/" || pathname === "/jpegify/") && $showGradient}
+ 	{#key $gradientColor}
+ 		<div
+ 			id="gradient-bg"
+@@ -128,7 +131,7 @@
+ 			}}
+ 		></div>
+ 	{/key}
+-{:else if page.url.pathname === "/convert/" && files.files.length === 1 && files.files[0].blobUrl}
++{:else if pathname === "/convert/" && files.files.length === 1 && files.files[0].blobUrl}
+ 	<div
+ 		class="fixed w-screen h-screen opacity-75 overflow-hidden top-0 left-0 -z-50 pointer-events-none grid grid-cols-1 grid-rows-1 scale-105"
+ 	>
+@@ -150,7 +153,7 @@
+ 			></div>
+ 		</div>
+ 	</div>
+-{:else if page.url.pathname === "/settings/"}
++{:else if pathname === "/settings/"}
+ 	<div
+ 		id="gradient-bg"
+ 		class="fixed top-0 left-0 w-screen h-screen -z-40 pointer-events-none"
+@@ -160,7 +163,7 @@
+ 			easing: quintOut,
+ 		}}
+ 	></div>
+-{:else if page.url.pathname === "/about/"}
++{:else if pathname === "/about/"}
+ 	<div
+ 		id="gradient-bg"
+ 		class="fixed top-0 left-0 w-screen h-screen -z-40 pointer-events-none"
+diff --git a/src/lib/components/layout/Navbar/Base.svelte b/src/lib/components/layout/Navbar/Base.svelte
+index 588bcff..85aa709 100644
+--- a/src/lib/components/layout/Navbar/Base.svelte
++++ b/src/lib/components/layout/Navbar/Base.svelte
+@@ -23,6 +23,7 @@
+ 	import Logo from "../../visual/svg/Logo.svelte";
+ 	import { beforeNavigate } from "$app/navigation";
+ 	import { resolve } from "$app/paths";
++	import { withBase, withoutBase } from "#lib/util/path";
+ 	import Tooltip from "#lib/components/visual/Tooltip.svelte";
+ 	import { m } from "#lib/paraglide/messages";
+ 
+@@ -71,7 +72,7 @@
+ 	const linkRects = $derived(links.map((l) => l.getBoundingClientRect()));
+ 
+ 	const selectedIndex = $derived(
+-		items.findIndex((i) => i.activeMatch(page.url.pathname)),
++		items.findIndex((i) => i.activeMatch(withoutBase(page.url.pathname))),
+ 	);
+ 
+ 	const isSecretPage = $derived(selectedIndex === -1);
+@@ -88,10 +89,10 @@
+ 
+ 	beforeNavigate((e) => {
+ 		const oldIndex = items.findIndex((i) =>
+-			i.activeMatch(e.from?.url.pathname || ""),
++			i.activeMatch(withoutBase(e.from?.url.pathname || "")),
+ 		);
+ 		const newIndex = items.findIndex((i) =>
+-			i.activeMatch(e.to?.url.pathname || ""),
++			i.activeMatch(withoutBase(e.to?.url.pathname || "")),
+ 		);
+ 		if (newIndex < oldIndex) {
+ 			goingLeft.set(true);
+@@ -105,13 +106,13 @@
+ 	{@const Icon = item.icon}
+ 	<a
+ 		bind:this={links[index]}
+-		href={item.url}
++		href={withBase(item.url)}
+ 		aria-label={item.name}
+ 		class={clsx(
+ 			"relative z-10 flex h-full min-w-16 flex-1 items-center justify-center gap-3 overflow-hidden rounded-xl md:min-w-32",
+ 			{
+ 				"bg-panel-highlight":
+-					item.activeMatch(page.url.pathname) && !browser,
++					item.activeMatch(withoutBase(page.url.pathname)) && !browser,
+ 			},
+ 		)}
+ 		draggable={false}
+diff --git a/src/lib/sections/about/Why.svelte b/src/lib/sections/about/Why.svelte
+index 6c6355c..9b87708 100644
+--- a/src/lib/sections/about/Why.svelte
++++ b/src/lib/sections/about/Why.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++	import { withBase } from "#lib/util/path";
+ 	import Panel from "#lib/components/visual/Panel.svelte";
+ 	import { MessageCircleQuestionMarkIcon } from "@lucide/svelte";
+ 	import { m } from "#lib/paraglide/messages";
+@@ -16,7 +17,7 @@
+ 	</h2>
+ 	<p class="text-lg font-normal">
+ 		{@html sanitize(
+-			link(["privacy_link"], m["about.why.description"](), ["/privacy"]),
++			link(["privacy_link"], m["about.why.description"](), [withBase("/privacy")]),
+ 		)}
+ 	</p>
+ </Panel>
+diff --git a/src/lib/store/index.svelte.ts b/src/lib/store/index.svelte.ts
+index d19d9c9..237841a 100644
+--- a/src/lib/store/index.svelte.ts
++++ b/src/lib/store/index.svelte.ts
+@@ -957,6 +957,9 @@ export const getMaxArrayBufferSize = (): number => {
+ 	});
+ 
+ 	const result = Number(maxSize);
++	// when memory is short even the first probe fails and the search ends below zero,
++	// which would block every conversion ("exceeds the -0.00GB limit")
++	if (!(result > 0)) return 2 * GB;
+ 	localStorage.setItem("maxArrayBufferSize", result.toString());
+ 	log(["converters"], `detected max ArrayBuffer size: ${result} bytes`);
+ 
+diff --git a/src/lib/util/path.ts b/src/lib/util/path.ts
+new file mode 100644
+index 0000000..4ad1fc9
+--- /dev/null
++++ b/src/lib/util/path.ts
+@@ -0,0 +1,13 @@
++import { resolve } from "$app/paths";
++
++// "" when served from the domain root, "/some/folder" when built with BASE_PATH
++const base = resolve("/").replace(/\/$/, "");
++
++/** remove the base path, so a pathname can be compared with "/convert/" etc. */
++export const withoutBase = (pathname: string): string =>
++	base && (pathname === base || pathname.startsWith(`${base}/`))
++		? pathname.slice(base.length) || "/"
++		: pathname;
++
++/** add the base path to a link inside the app */
++export const withBase = (path: string): string => base + path;
+diff --git a/src/lib/util/sw.ts b/src/lib/util/sw.ts
+index c77bc8b..a91ad06 100644
+--- a/src/lib/util/sw.ts
++++ b/src/lib/util/sw.ts
+@@ -1,5 +1,6 @@
+ import { m } from "#lib/paraglide/messages.js";
+ import { browser } from "$app/env";
++import { withBase } from "./path";
+ import { ToastManager } from "./toast.svelte";
+ 
+ const COI_RELOAD_KEY = "vertCoiReloaded";
+@@ -23,11 +24,15 @@ class ServiceWorkerManager {
+ 			return;
+ 		}
+ 
++		// inside a frame the outer page decides about cross-origin isolation, so
++		// reloading or warning here cannot help; the single-threaded engines are used
++		if (window.top !== window) return;
++
+ 		try {
+ 			this.registration = await navigator.serviceWorker.register(
+-				"/sw.js",
++				withBase("/sw.js"),
+ 				{
+-					scope: "/",
++					scope: withBase("/"),
+ 				},
+ 			);
+ 
+diff --git a/src/routes/+layout.svelte b/src/routes/+layout.svelte
+index 6c18738..469650f 100644
+--- a/src/routes/+layout.svelte
++++ b/src/routes/+layout.svelte
+@@ -2,6 +2,7 @@
+ 	import { onMount } from "svelte";
+ 	import { goto, beforeNavigate, afterNavigate } from "$app/navigation";
+ 	import { resolve } from "$app/paths";
++	import { withBase } from "#lib/util/path";
+ 
+ 	import { PUB_PLAUSIBLE_URL, PUB_HOSTNAME } from "$app/env/public";
+ 	import { DISABLE_ALL_EXTERNAL_REQUESTS, VERT_NAME } from "#lib/util/consts";
+@@ -215,7 +216,7 @@
+ 		property="twitter:image"
+ 		content="https://vert.sh/VERT_Feature.webp"
+ 	/>
+-	<link rel="manifest" href="/manifest.json" />
++	<link rel="manifest" href={withBase("/manifest.json")} />
+ 	<link rel="canonical" href="https://vert.sh/" />
+ 	{#if enablePlausible}
+ 		<script
+diff --git a/src/routes/privacy/+page.svelte b/src/routes/privacy/+page.svelte
+index 525a4a7..f439631 100644
+--- a/src/routes/privacy/+page.svelte
++++ b/src/routes/privacy/+page.svelte
+@@ -1,4 +1,5 @@
+ <script lang="ts">
++	import { withBase } from "#lib/util/path";
+ 	import { m } from "#lib/paraglide/messages";
+ 	import { link, sanitize } from "#lib/store/index.svelte";
+ 	import { ShieldCheckIcon } from "@lucide/svelte";
+@@ -38,7 +39,7 @@
+ 						["about_link", "stripe_link"],
+ 						m["privacy.donations.description"](),
+ 						[
+-							"/about",
++							withBase("/about"),
+ 							"https://stripe.com/docs/disputes/prevention/advanced-fraud-detection",
+ 						],
+ 						[false, true],
+@@ -68,7 +69,7 @@
+ 						["settings_link", "plausible_link"],
+ 						m["privacy.analytics.description"](),
+ 						[
+-							"/settings",
++							withBase("/settings"),
+ 							"https://plausible.io/privacy-focused-web-analytics",
+ 						],
+ 						[false, true],
+@@ -81,7 +82,7 @@
+ 				{@html link(
+ 					["settings_link"],
+ 					m["privacy.debugging.description"](),
+-					["/settings"],
++					[withBase("/settings")],
+ 					[false],
+ 				)}
+ 			</p>
+@@ -94,7 +95,7 @@
+ 					link(
+ 						["settings_link"],
+ 						m["privacy.local_storage.description"](),
+-						["/settings"],
++						[withBase("/settings")],
+ 						[false],
+ 					),
+ 				)}
+diff --git a/vite.config.ts b/vite.config.ts
+index 2ca2e42..c2e1cfa 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -33,6 +33,7 @@ export default defineConfig(({ command }) => {
+ 			adapter: adapter(),
+ 			paths: {
+ 				relative: false,
++				base: (process.env.BASE_PATH || "") as "" | `/${string}`,
+ 			},
+ 		}),
+ 		paraglideVitePlugin({

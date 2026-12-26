@@ -31,6 +31,7 @@ def main():
     a.add_argument('--base', default='/toolbox')
     a.add_argument('--out', default=os.path.join('_site', 'toolbox'))
     a.add_argument('--only', default='')
+    a.add_argument('--apps', default='', help='build_apps.sh 重建好的工具放在哪裡')
     a = a.parse_args()
     base, out, only = a.base.rstrip('/'), os.path.abspath(a.out), set(filter(None, a.only.split(',')))
     if not re.fullmatch(r'(/[\w.-]+)*', base):
@@ -39,9 +40,23 @@ def main():
         sys.exit('輸出資料夾不是空的：' + out)
     os.makedirs(out, exist_ok=True)
     apps, count, changed = [], 0, 0
+    for app in sorted(os.listdir(a.apps)) if a.apps else []:
+        apps.append(app)  # 重建時就用了正確的網址，只要補上每一頁的連線規則
+        for d, _, fs in os.walk(os.path.join(a.apps, app)):
+            for n in fs:
+                src = os.path.join(d, n)
+                name = os.path.relpath(src, a.apps).replace(os.sep, '/')
+                dst = os.path.join(out, name)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                if name.endswith('.html'):
+                    with open(src, 'rb') as r, open(dst, 'wb') as f:
+                        f.write(guard(name, r.read()))
+                else:
+                    shutil.copyfile(src, dst)
+                count += 1
     for pack in sorted(os.listdir(os.path.join(ROOT, 'packs'))):
         app = pack[:-4]
-        if not pack.endswith('.zip') or (only and app not in only):
+        if not pack.endswith('.zip') or (only and app not in only) or app in apps:
             continue
         apps.append(app)
         fix = prefixer(app, base) if app in FIXED and base else None
@@ -77,10 +92,13 @@ def main():
     with open(os.path.join(out, 'packs.json'), 'w') as f:
         json.dump(apps, f)
     open(os.path.join(out, '.nojekyll'), 'w').close()
+    total = sum(os.path.getsize(os.path.join(d, n)) for d, _, fs in os.walk(out) for n in fs) / 1e6
+    if total > 950:
+        sys.exit(f'網站太大：{total:.0f} MB，GitHub Pages 上限是 1 GB')
     big = [(n, os.path.getsize(os.path.join(d, n))) for d, _, fs in os.walk(out) for n in fs if os.path.getsize(os.path.join(d, n)) > 95e6]
     if big:
         sys.exit(f'有檔案超過 GitHub 單檔上限：{big}')
-    print(f'完成：{len(apps)} 套工具，{count} 個檔案，改了 {changed} 個檔案的網址前綴')
+    print(f'完成：{len(apps)} 套工具，{count} 個檔案，{total:.0f} MB，改了 {changed} 個檔案的網址前綴')
 
 
 if __name__ == '__main__':
