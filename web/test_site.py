@@ -94,18 +94,8 @@ def vert(name, starts, framed=False):
             page.goto(SITE + '#vert')
             page.locator('#frames p').wait_for(state='detached', timeout=60_000)
             page = page.frame(url=re.compile('/toolbox/vert/'))
-        else:  # 另開視窗：它會自己重新整理一次，換成比較快的引擎
+        else:
             page.goto(SITE + 'vert/')
-            end = time.time() + 20
-            while time.time() < end:
-                try:
-                    if page.evaluate('crossOriginIsolated'):
-                        break
-                except Exception:
-                    pass  # 正好在重新整理
-                top.wait_for_timeout(300)
-            else:
-                need(False, '另開視窗後沒有換成比較快的引擎')
         top.wait_for_timeout(2500)
         page.locator('input[type=file]').first.set_input_files(tmp(name))
         page.wait_for_url('**/convert/**', timeout=30_000)

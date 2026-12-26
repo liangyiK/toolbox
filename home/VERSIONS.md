@@ -86,5 +86,6 @@
 - 啟動程式：修正同時載入很多檔案時偶爾漏接
 
 # 公開網站版（2026-12-25）
-- 目前沒有放 PDF 工具（BentoPDF）和萬用轉檔（VERT），等修改過的原始碼補齊後再加入；上面關於這兩套的紀錄先保留
+- PDF 工具（BentoPDF v2.8.12）和萬用轉檔（VERT 5f014fb）改由 GitHub Actions 從官方原始碼重建，不用 2.2 版的檔案；版本、設定和修改內容見 https://github.com/liangyiK/toolbox/tree/main/sources
+- 重建的 PDF 工具保留官方全部 24 種語言，試算表元件是官方建議的 0.20.3 版
 - 原始碼、建置方式與授權全文：https://github.com/liangyiK/toolbox

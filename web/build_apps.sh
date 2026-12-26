@@ -42,7 +42,7 @@ pdf)
   export DISABLE_TOOLS=digital-sign-pdf,timestamp-pdf,pdf-to-excel,excel-to-pdf,word-to-pdf,powerpoint-to-pdf,odt-to-pdf,ods-to-pdf,odp-to-pdf,odg-to-pdf,rtf-to-pdf,pub-to-pdf,vsd-to-pdf,wpd-to-pdf,wps-to-pdf,pages-to-pdf
   npm ci --no-audit --no-fund
   npm run build
-  rm -rf dist/libreoffice-wasm
+  rm -rf dist/libreoffice-wasm dist/blog  # Office 轉檔已停用；官方的宣傳部落格用不到
   cp LICENSE dist/LICENSE.txt
 
   # 官方版會從 jsDelivr 下載這些元件，這裡改成放在自己的網站，內容不變

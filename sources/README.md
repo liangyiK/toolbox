@@ -19,7 +19,7 @@ bash web/build_apps.sh vert /toolbox _apps
 ## BentoPDF
 
 - PyMuPDF、Ghostscript、CoherentPDF、Tesseract.js 和 OCR 用的語言檔、字型，原本會在使用時從外部網站下載，這裡改成放在自己的網站。內容是官方套件原封不動，指紋記在 [bentopdf/SHA256SUMS](bentopdf/SHA256SUMS)
-- 停用要連外部伺服器的工具（數位簽章、時間戳記），以及 Office 轉檔類工具
+- 停用要連外部伺服器的工具（數位簽章、時間戳記），以及 Office 轉檔類工具；拿掉官方的部落格頁面
 
 ## VERT
 
